@@ -54,8 +54,11 @@ function turnPage(offset) {
   }
 
   pageAudio.pause();
-  pageAudio.currentTime = 0;
-  narration.hidden = target !== 3;
+  narration.hidden = target < 3 || target > 8;
+  if (!narration.hidden) {
+    pageAudio.src = 'audio/page-' + String(target).padStart(2, '0') + '.m4a';
+    narration.querySelector('label').textContent = 'Listen to page ' + target;
+  }
   page = target;
   const isWebsitePage = page === pageCount;
   slide.hidden = isWebsitePage;
