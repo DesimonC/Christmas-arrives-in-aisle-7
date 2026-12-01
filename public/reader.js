@@ -12,6 +12,9 @@ const back = document.querySelector('#back');
 const next = document.querySelector('#next');
 const progress = document.querySelector('#progress');
 const playback = document.querySelector('#playback');
+const narration = document.querySelector('#narration');
+const pageAudio = document.querySelector('#page-audio');
+pageAudio.addEventListener('play', stopPlayback);
 let page = 1;
 let upcomingPage;
 let playbackTimer;
@@ -50,6 +53,9 @@ function turnPage(offset) {
     return;
   }
 
+  pageAudio.pause();
+  pageAudio.currentTime = 0;
+  narration.hidden = target !== 3;
   page = target;
   const isWebsitePage = page === pageCount;
   slide.hidden = isWebsitePage;
@@ -83,12 +89,13 @@ playback.addEventListener('click', () => {
   if (page === pageCount) {
     turnPage(1 - page);
   }
+  pageAudio.pause();
   playback.textContent = 'Pause slideshow';
   scheduleAdvance();
 });
 
 document.addEventListener('keydown', (event) => {
-  if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) {
+  if (event.target === pageAudio || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) {
     return;
   }
   if (event.key === 'ArrowLeft') {
