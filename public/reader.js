@@ -14,7 +14,33 @@ const progress = document.querySelector('#progress');
 const playback = document.querySelector('#playback');
 const narration = document.querySelector('#narration');
 const pageAudio = document.querySelector('#page-audio');
-pageAudio.addEventListener('play', stopPlayback);
+const audioVersion = document.querySelector('#audio-version');
+let narrated = false;
+let narrationTimer;
+
+function cancelPageTurn() {
+  clearTimeout(narrationTimer);
+}
+
+pageAudio.addEventListener('play', () => {
+  cancelPageTurn();
+  if (!narrated) stopPlayback();
+});
+
+pageAudio.addEventListener('ended', () => {
+  cancelPageTurn();
+  if (narrated && pageAudio.ended) {
+    narrationTimer = setTimeout(() => {
+      if (narrated && pageAudio.ended) turnPage(1);
+    }, 2000);
+  }
+});
+
+audioVersion.addEventListener('click', () => {
+  stopPlayback();
+  narrated = true;
+  turnPage(1);
+});
 let page = 1;
 let upcomingPage;
 let playbackTimer;
@@ -53,7 +79,10 @@ function turnPage(offset) {
     return;
   }
 
+  cancelPageTurn();
   pageAudio.pause();
+  audioVersion.hidden = target !== 1;
+  if (target === 1 || target === pageCount) narrated = false;
   narration.hidden = target < 2 || target > storyPageCount;
   if (!narration.hidden) {
     pageAudio.src = 'audio/page-' + String(target).padStart(2, '0') + '.m4a';
@@ -72,7 +101,11 @@ function turnPage(offset) {
   next.disabled = page === pageCount;
   preloadNextPage();
 
-  if (isWebsitePage) {
+  if (narrated) {
+    playback.textContent = 'Exit audio version';
+    // Native audio controls allow the reader to resume if autoplay is blocked.
+    pageAudio.play().catch(() => {});
+  } else if (isWebsitePage) {
     stopPlayback();
   } else if (playbackTimer === undefined) {
     showPlayButton();
@@ -84,6 +117,13 @@ function turnPage(offset) {
 back.addEventListener('click', () => turnPage(-1));
 next.addEventListener('click', () => turnPage(1));
 playback.addEventListener('click', () => {
+  if (narrated) {
+    narrated = false;
+    cancelPageTurn();
+    pageAudio.pause();
+    showPlayButton();
+    return;
+  }
   if (playbackTimer !== undefined) {
     stopPlayback();
     return;
