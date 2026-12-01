@@ -54,7 +54,7 @@ function turnPage(offset) {
   }
 
   pageAudio.pause();
-  narration.hidden = target < 3 || target > 17;
+  narration.hidden = target < 2 || target > storyPageCount;
   if (!narration.hidden) {
     pageAudio.src = 'audio/page-' + String(target).padStart(2, '0') + '.m4a';
     narration.querySelector('label').textContent = 'Listen to page ' + target;
